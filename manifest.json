@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "iTab 新标签页",
+  "version": "1.0.0",
+  "description": "美观的新标签页插件，支持小组件、壁纸、分类标签页",
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "icons": {
+    "16": "assets/icon16.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  }
+}

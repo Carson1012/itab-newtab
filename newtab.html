@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iTab 新标签页</title>
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <!-- 背景层 -->
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="bg-overlay" id="bgOverlay"></div>
+
+  <!-- 顶部搜索栏 -->
+  <header class="top-bar">
+    <div class="tab-tabs" id="tabTabs">
+      <div class="tab-add" id="addTabBtn">+</div>
+    </div>
+    <button class="icon-btn" id="addWidgetBtn" title="添加组件" onclick="openAddWidget()">➕</button>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="搜索..." onkeydown="if(event.key==='Enter')doSearch()">
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="settingsBtn" title="设置">⚙️</button>
+    </div>
+  </header>
+
+  <!-- 主网格区域 -->
+  <main class="main-grid" id="mainGrid">
+    <!-- 小组件会动态添加到这里 -->
+  </main>
+
+  <!-- 添加组件面板 -->
+  <div class="add-widget-panel" id="addWidgetPanel">
+    <div class="panel-header">
+      <span>添加小组件</span>
+      <button class="close-btn" onclick="closeAddWidget()">×</button>
+    </div>
+    <div class="widget-list" id="widgetList">
+      <!-- 小组件选项 -->
+    </div>
+  </div>
+
+  <!-- 设置面板 -->
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-header">
+      <span>设置</span>
+      <button class="close-btn" onclick="closeSettings()">×</button>
+    </div>
+    <div class="settings-content">
+      <div class="setting-group">
+        <label>壁纸</label>
+        <select id="wallpaperSource">
+          <option value="bing">必应每日一图</option>
+          <option value="unsplash">Unsplash 随机</option>
+          <option value="color">纯色背景</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label>搜索引擎</label>
+        <select id="searchEngine">
+          <option value="bing">Bing</option>
+          <option value="baidu">百度</option>
+          <option value="google">Google</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <label>天气城市</label>
+        <input type="text" id="weatherCity" placeholder="输入城市名称，如：北京">
+      </div>
+      <button class="save-btn" onclick="saveSettings()">保存设置</button>
+    </div>
+  </div>
+
+  <script src="utils/storage.js"></script>
+  <script src="utils/wallpaper.js"></script>
+  <script src="components/clock.js"></script>
+  <script src="components/weather.js"></script>
+  <script src="components/bookmarks.js"></script>
+  <script src="components/todo.js"></script>
+  <script src="components/notes.js"></script>
+  <script src="components/calendar.js"></script>
+  <script src="components/search.js"></script>
+  <script src="components/hot.js"></script>
+  <script src="components/pomodoro.js"></script>
+  <script src="components/calculator.js"></script>
+  <script src="components/clipboard.js"></script>
+  <script src="components/quote.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>
