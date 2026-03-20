@@ -15,19 +15,22 @@ const WIDGET_TYPES = {
   quote: { name: '一言', icon: '💬', size: '1x1' }
 };
 
-// 默认布局
+// 默认布局 - 紧凑6列
 const DEFAULT_LAYOUT = [
   { type: 'clock', w: 1, h: 1 },
   { type: 'weather', w: 1, h: 1 },
-  { type: 'bookmarks', w: 2, h: 1 },
-  { type: 'todo', w: 1, h: 1 },
   { type: 'calendar', w: 1, h: 1 },
   { type: 'hot', w: 1, h: 1 },
   { type: 'quote', w: 1, h: 1 },
-  { type: 'notes', w: 2, h: 2 },
   { type: 'pomodoro', w: 1, h: 1 },
+  { type: 'bookmarks', w: 3, h: 1 },
+  { type: 'todo', w: 1, h: 1 },
   { type: 'calculator', w: 1, h: 1 },
-  { type: 'clipboard', w: 2, h: 1 }
+  { type: 'clipboard', w: 1, h: 1 },
+  { type: 'notes', w: 3, h: 2 },
+  { type: 'todo', w: 1, h: 1 },
+  { type: 'calculator', w: 1, h: 1 },
+  { type: 'clipboard', w: 1, h: 1 }
 ];
 
 // 全局状态
@@ -42,7 +45,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   console.log('iTab 初始化中...');
   
   try {
-    // 加载配置
     const data = await chrome.storage.local.get(['tabs', 'currentTab', 'wallpaper', 'searchEngine', 'weatherCity']);
     
     state.tabs = data.tabs;
@@ -53,7 +55,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       weatherCity: data.weatherCity || '北京'
     };
     
-    // 如果没有tabs，初始化默认
     if (!state.tabs || state.tabs.length === 0) {
       state.tabs = [{ id: 1, name: '主页', widgets: DEFAULT_LAYOUT }];
       await chrome.storage.local.set({ tabs: state.tabs, currentTab: 0 });
@@ -61,14 +62,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     console.log('配置加载完成:', state);
     
-    // 设置壁纸
     Wallpaper.set(state.settings.wallpaper.source);
     
-    // 加载组件数据
     TodoWidget.load();
     NotesWidget.load();
     
-    // 渲染
     renderTabs();
     renderWidgets();
     setupEvents();
@@ -82,11 +80,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 // 渲染标签页
 function renderTabs() {
   const tabs = state.tabs || [{ id: 1, name: '主页' }];
-  const html = tabs.map((tab, i) => `
-    <div class="tab-item ${i === state.currentTab ? 'active' : ''}" onclick="switchTab(${i})">
-      ${tab.name}
-    </div>
-  `).join('');
+  const html = tabs.map((tab, i) => 
+    `<div class="tab-item ${i === state.currentTab ? 'active' : ''}" onclick="switchTab(${i})">${tab.name}</div>`
+  ).join('');
   
   document.getElementById('tabTabs').innerHTML = html + '<div class="tab-add" onclick="addTab()">+</div>';
 }
@@ -94,10 +90,7 @@ function renderTabs() {
 // 渲染小组件
 function renderWidgets() {
   const grid = document.getElementById('mainGrid');
-  if (!grid) {
-    console.error('找不到mainGrid');
-    return;
-  }
+  if (!grid) { console.error('找不到mainGrid'); return; }
   
   const widgets = state.tabs?.[state.currentTab]?.widgets || DEFAULT_LAYOUT;
   console.log('渲染组件:', widgets.length);
@@ -106,59 +99,32 @@ function renderWidgets() {
     const type = WIDGET_TYPES[w.type];
     if (!type) return '';
     
-    const sizeClass = w.w === 2 && w.h === 2 ? 'widget-2x2' : w.w === 2 ? 'widget-2x1' : 'widget-1x1';
+    const sizeClass = `widget-${w.w}x${w.h}`;
     
     let content = '';
     try {
       switch(w.type) {
-        case 'clock':
-          content = ClockWidget.render();
-          break;
-        case 'weather':
-          content = WeatherWidget.render(state.settings.weatherCity);
-          break;
-        case 'bookmarks':
-          content = BookmarksWidget.render();
-          break;
-        case 'todo':
-          content = TodoWidget.render();
-          break;
-        case 'notes':
-          content = NotesWidget.render();
-          break;
-        case 'calendar':
-          content = CalendarWidget.render();
-          break;
-        case 'hot':
-          content = HotWidget.render();
-          break;
-        case 'pomodoro':
-          content = PomodoroWidget.render(`pomo-${i}`);
-          break;
-        case 'calculator':
-          content = CalculatorWidget.render();
-          break;
-        case 'clipboard':
-          content = ClipboardWidget.render();
-          break;
-        case 'quote':
-          content = QuoteWidget.render();
-          break;
+        case 'clock': content = ClockWidget.render(); break;
+        case 'weather': content = WeatherWidget.render(state.settings.weatherCity); break;
+        case 'bookmarks': content = BookmarksWidget.render(); break;
+        case 'todo': content = TodoWidget.render(); break;
+        case 'notes': content = NotesWidget.render(); break;
+        case 'calendar': content = CalendarWidget.render(); break;
+        case 'hot': content = HotWidget.render(); break;
+        case 'pomodoro': content = PomodoroWidget.render(`pomo-${i}`); break;
+        case 'calculator': content = CalculatorWidget.render(); break;
+        case 'clipboard': content = ClipboardWidget.render(); break;
+        case 'quote': content = QuoteWidget.render(); break;
       }
-    } catch (e) {
-      console.error('渲染组件错误:', w.type, e);
-      content = '加载失败';
-    }
+    } catch (e) { console.error('渲染组件错误:', w.type, e); content = '加载失败'; }
     
-    return `
-      <div class="widget-card ${sizeClass}">
-        <div class="widget-header">
-          <span class="widget-title">${type.icon} ${type.name}</span>
-          <span class="widget-more" onclick="removeWidget(${i})">···</span>
-        </div>
-        <div id="widget-content-${i}">${content}</div>
+    return `<div class="widget-card ${sizeClass}">
+      <div class="widget-header">
+        <span class="widget-title">${type.icon} ${type.name}</span>
+        <span class="widget-more" onclick="removeWidget(${i})">···</span>
       </div>
-    `;
+      <div id="widget-content-${i}">${content}</div>
+    </div>`;
   }).join('');
   
   // 启动需要实时更新的组件
@@ -170,9 +136,7 @@ function renderWidgets() {
       if (w.type === 'calculator') CalculatorWidget.start(`widget-content-${i}`);
       if (w.type === 'clipboard') ClipboardWidget.start(`widget-content-${i}`);
       if (w.type === 'quote') QuoteWidget.start(`widget-content-${i}`);
-    } catch (e) {
-      console.error('启动组件错误:', w.type, e);
-    }
+    } catch (e) { console.error('启动组件错误:', w.type, e); }
   });
 }
 
@@ -206,11 +170,7 @@ function doSearch() {
   const engine = state.settings.searchEngine || 'bing';
   const q = document.getElementById('searchInput')?.value?.trim();
   if (q) {
-    const urls = {
-      bing: 'https://www.bing.com/search?q=',
-      baidu: 'https://www.baidu.com/s?wd=',
-      google: 'https://www.google.com/search?q='
-    };
+    const urls = { bing: 'https://www.bing.com/search?q=', baidu: 'https://www.baidu.com/s?wd=', google: 'https://www.google.com/search?q=' };
     window.location.href = (urls[engine] || urls.bing) + encodeURIComponent(q);
   }
 }
@@ -228,19 +188,11 @@ function closeSettings() {
 }
 
 async function saveSettings() {
-  state.settings.wallpaper = {
-    source: document.getElementById('wallpaperSource').value,
-    blur: 0,
-    brightness: 70
-  };
+  state.settings.wallpaper = { source: document.getElementById('wallpaperSource').value, blur: 0, brightness: 70 };
   state.settings.searchEngine = document.getElementById('searchEngine').value;
   state.settings.weatherCity = document.getElementById('weatherCity').value;
   
-  await chrome.storage.local.set({
-    wallpaper: state.settings.wallpaper,
-    searchEngine: state.settings.searchEngine,
-    weatherCity: state.settings.weatherCity
-  });
+  await chrome.storage.local.set({ wallpaper: state.settings.wallpaper, searchEngine: state.settings.searchEngine, weatherCity: state.settings.weatherCity });
   
   Wallpaper.set(state.settings.wallpaper.source);
   closeSettings();
@@ -250,12 +202,9 @@ async function saveSettings() {
 // 添加组件面板
 function openAddWidget() {
   const list = document.getElementById('widgetList');
-  list.innerHTML = Object.entries(WIDGET_TYPES).map(([key, val]) => `
-    <div class="widget-option" onclick="addWidget('${key}')">
-      <div class="widget-option-icon">${val.icon}</div>
-      <div class="widget-option-name">${val.name}</div>
-    </div>
-  `).join('');
+  list.innerHTML = Object.entries(WIDGET_TYPES).map(([key, val]) => 
+    `<div class="widget-option" onclick="addWidget('${key}')"><div class="widget-option-icon">${val.icon}</div><div class="widget-option-name">${val.name}</div></div>`
+  ).join('');
   
   document.getElementById('addWidgetPanel').classList.add('active');
 }
@@ -267,11 +216,7 @@ function closeAddWidget() {
 async function addWidget(type) {
   const widgets = state.tabs[state.currentTab].widgets;
   const w = WIDGET_TYPES[type];
-  widgets.push({
-    type: type,
-    w: w.size === '2x2' ? 2 : w.size === '2x1' ? 2 : 1,
-    h: w.size === '2x2' ? 2 : 1
-  });
+  widgets.push({ type: type, w: w.size === '2x2' ? 2 : 1, h: w.size === '2x2' ? 2 : 1 });
   
   await chrome.storage.local.set({ tabs: state.tabs });
   closeAddWidget();
